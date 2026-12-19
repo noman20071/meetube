@@ -104,8 +104,10 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force windows/bin | Out-Null
-          Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile windows/bin/yt-dlp.exe
-          Invoke-WebRequest "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile "$env:RUNNER_TEMP/ffmpeg.zip"
+          curl.exe -L --fail --retry 5 --retry-delay 5 -o windows/bin/yt-dlp.exe "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
+          if ($LASTEXITCODE -ne 0) { throw "yt-dlp download failed" }
+          curl.exe -L --fail --retry 5 --retry-delay 5 -o "$env:RUNNER_TEMP/ffmpeg.zip" "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          if ($LASTEXITCODE -ne 0) { throw "ffmpeg download failed" }
           Expand-Archive "$env:RUNNER_TEMP/ffmpeg.zip" -DestinationPath "$env:RUNNER_TEMP/ffmpeg"
           $ff = Get-ChildItem "$env:RUNNER_TEMP/ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
           Copy-Item $ff.FullName windows/bin/ffmpeg.exe
