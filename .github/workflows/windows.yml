@@ -44,6 +44,8 @@ jobs:
       upstream: ${{ steps.decide.outputs.upstream }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - id: decide
         env:
           GH_TOKEN: ${{ github.token }}
