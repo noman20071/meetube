@@ -29,7 +29,8 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('mt_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('mt_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-let settings = Object.assign({ quality: 1080, sponsor: true, speed: 1, volume: 1, captions: false }, store.get('settings', {}));
+let settings = Object.assign({ quality: 1080, sponsor: true, speed: 1, volume: 1, captions: false, cards: 3 }, store.get('settings', {}));
+function applyCards() { document.documentElement.style.setProperty('--cards', settings.cards || 3); }
 function saveSettings() { store.set('settings', settings); }
 function pushHistory(item) {
   let h = store.get('history', []).filter(x => x.id !== item.id);
@@ -605,6 +606,9 @@ async function loadSettings() {
     '<div class="set-row"><span>Default quality</span><select id="set-quality">' +
     [360, 480, 720, 1080, 1440, 2160].map(h => '<option value="' + h + '"' + (settings.quality === h ? ' selected' : '') + '>' + (h === 2160 ? '2160p (4K)' : h + 'p') + '</option>').join('') +
     '</select></div>' +
+    '<div class="set-row"><span>Cards per row</span><select id="set-cards">' +
+    [1, 2, 3, 4, 5, 6].map(n => '<option value="' + n + '"' + (settings.cards === n ? ' selected' : '') + '>' + n + '</option>').join('') +
+    '</select></div>' +
     '<div class="set-row"><span>SponsorBlock auto-skip</span><button class="switch' + (settings.sponsor ? ' on' : '') + '" id="set-sponsor"></button></div>' +
     '<div class="set-row"><span>Captions by default</span><button class="switch' + (settings.captions ? ' on' : '') + '" id="set-cc"></button></div></div>' +
     '<div class="settings-card"><h3>Updates</h3><p>MeeTube for Windows <b>' + esc(appInfo.version) + '</b> (' + esc(appInfo.arch) + '). ' +
@@ -616,6 +620,7 @@ async function loadSettings() {
     '<div class="settings-card"><h3>About</h3><p>MeeTube for Windows is the desktop version of MeeTube, same as Android: ' +
     'same screens, same bottom tab bar, with three cards in a row on the long Windows screen. No ads, SponsorBlock, real dislike counts, downloads up to 4K, ' +
     'Shorts and MeeTune music. Not affiliated with YouTube or Google.</p></div>';
+  $('#set-cards').onchange = e => { settings.cards = Number(e.target.value); saveSettings(); applyCards(); toast(settings.cards + ' cards in a row'); };
   $('#set-quality').onchange = e => { settings.quality = Number(e.target.value); saveSettings(); toast('Default quality: ' + settings.quality + 'p'); };
   $('#set-sponsor').onclick = e => { settings.sponsor = !settings.sponsor; saveSettings(); e.target.classList.toggle('on', settings.sponsor); };
   $('#set-cc').onclick = e => { settings.captions = !settings.captions; saveSettings(); e.target.classList.toggle('on', settings.captions); };
@@ -662,7 +667,7 @@ if (window.meetube && window.meetube.onUpdateProgress) {
 /* ---------- wiring ---------- */
 document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => {
   destroyPlayer();
-  ({ home: loadHome, shorts: loadShorts, search: loadSearch, subs: loadSubs, you: loadYou }[b.dataset.view] || loadHome)();
+  ({ home: loadHome, shorts: loadShorts, search: loadSearch, downloads: loadDownloads, you: loadYou }[b.dataset.view] || loadHome)();
 });
 let musicMode = false;
 $('#brand').onclick = () => {
@@ -683,7 +688,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'm') { const b = $('#btn-mute'); if (b) b.click(); }
 });
 (async function init() {
-  wireMusicBar();
+  applyCards(); wireMusicBar();
   try {
     appInfo = await api(window.meetube.appInfo());
   } catch (e) {}

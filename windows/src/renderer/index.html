@@ -12,17 +12,17 @@
     <button id="brand" title="MeeTube — tap for MeeTune"><img src="logo.png" alt="MeeTube"></button>
     <span class="top-spacer"></span>
     <button id="update-pill" class="hidden"></button>
-    <button class="top-icon" id="cast-btn" title="Cast">📺</button>
-    <button class="top-icon" id="top-search-btn" title="Search">⌕</button>
+    <button class="top-icon" id="cast-btn" title="Cast"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M1,18v3h3c0,-1.66 -1.34,-3 -3,-3zM1,14v2c2.76,0 5,2.24 5,5h2c0,-3.87 -3.13,-7 -7,-7zM1,10v2c4.97,0 9,4.03 9,9h2c0,-6.08 -4.93,-11 -11,-11zM21,3L3,3c-1.1,0 -2,0.9 -2,2v3h2L3,5h18v14h-7v2h7c1.1,0 2,-0.9 2,-2L23,5c0,-1.1 -0.9,-2 -2,-2z" fill="#fff"/></svg></button>
+    <button class="top-icon" id="top-search-btn" title="Search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z" fill="#fff"/></svg></button>
   </header>
   <div id="chips" class="hidden"></div>
   <main id="content"></main>
   <nav id="tabbar">
-    <button data-view="home" class="active"><i>⌂</i></button>
-    <button data-view="shorts"><i>⚡</i></button>
-    <button data-view="search"><i>⌕</i></button>
-    <button data-view="subs"><i>▦</i></button>
-    <button data-view="you"><i>👤</i></button>
+    <button data-view="home" class="active"><svg class="ic ic-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="m11.485,2.143 l-8,4.8 -2,1.2a1,1 0,0 0,1.03 1.714L3,9.567V20a2,2 0,0 0,2 2h6v-7h2v7h6a2,2 0,0 0,2 -2V9.567l0.485,0.29a1,1 0,0 0,1.03 -1.714l-2,-1.2 -8,-4.8a1,1 0,0 0,-1.03 0ZM5,8.366l7,-4.2 7,4.2V20h-4v-5.5a1.5,1.5 0,0 0,-1.5 -1.5h-3A1.5,1.5 0,0 0,9 14.5V20H5V8.366Z" fill="#fff"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="m11.485,2.143 l-8,4.8 -2,1.2a1,1 0,0 0,1.03 1.714L3,9.567V20a2,2 0,0 0,2 2h5v-8h4v8h5a2,2 0,0 0,2 -2V9.567l0.485,0.29a1,1 0,0 0,1.03 -1.714l-2,-1.2 -8,-4.8a1,1 0,0 0,-1.03 0Z" fill="#fff"/></svg><span>Home</span></button>
+    <button data-view="shorts"><svg class="ic ic-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M9,2.5h6a3.5,3.5 0,0 1,3.5 3.5v12a3.5,3.5 0,0 1,-3.5 3.5h-6a3.5,3.5 0,0 1,-3.5 -3.5v-12a3.5,3.5 0,0 1,3.5 -3.5z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M10.5,9.2v5.6l4.6,-2.8z" fill="#fff"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M9,1.6h6a4.4,4.4 0,0 1,4.4 4.4v12a4.4,4.4 0,0 1,-4.4 4.4h-6a4.4,4.4 0,0 1,-4.4 -4.4v-12a4.4,4.4 0,0 1,4.4 -4.4zM10.5,9.2v5.6l4.6,-2.8z" fill="#fff" fill-rule="evenodd"/></svg><span>Shorts</span></button>
+    <button data-view="search"><svg class="ic ic-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z" fill="#fff"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z" fill="#fff"/></svg><span>Search</span></button>
+    <button data-view="downloads"><svg class="ic ic-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,9h-4V3H9v6H5l7,7 7,-7zM11,11V5h2v6h1.17L12,13.17 9.83,11H11zM5,18h14v2H5z" fill="#fff"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z" fill="#fff"/></svg><span>Downloads</span></button>
+    <button data-view="you"><svg class="ic ic-outline" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,5.9c1.16,0 2.1,0.94 2.1,2.1s-0.94,2.1 -2.1,2.1S9.9,9.16 9.9,8s0.94,-2.1 2.1,-2.1m0,9c2.97,0 6.1,1.46 6.1,2.1v1.1L5.9,18.1L5.9,17c0,-0.64 3.13,-2.1 6.1,-2.1M12,4C9.79,4 8,5.79 8,8s1.79,4 4,4 4,-1.79 4,-4 -1.79,-4 -4,-4zM12,13c-2.67,0 -8,1.34 -8,4v3h16v-3c0,-2.66 -5.33,-4 -8,-4z" fill="#fff"/></svg><svg class="ic ic-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" fill="#fff"/></svg><span>You</span></button>
   </nav>
 </div>
 
