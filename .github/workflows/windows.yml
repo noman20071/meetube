@@ -99,7 +99,7 @@ jobs:
       - name: Set Windows version
         working-directory: windows
         shell: bash
-        run: npm version --no-git-tag-version "${{ needs.decide.outputs.version }}"
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.version='${{ needs.decide.outputs.version }}';fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
       - name: Fetch playback engine (yt-dlp + ffmpeg, x64)
         shell: pwsh
         run: |
