@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeeTube</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand" id="brand"><img src="logo.png" alt=""><span>MeeTube</span></div>
+    <nav id="nav">
+      <button data-view="home" class="active"><i>⌂</i>Home</button>
+      <button data-view="shorts"><i>⚡</i>Shorts</button>
+      <button data-view="subs"><i>▦</i>Subscriptions</button>
+      <button data-view="music"><i>♪</i>MeeTune</button>
+      <div class="nav-sep"></div>
+      <button data-view="history"><i>◷</i>History</button>
+      <button data-view="library"><i>♥</i>Library</button>
+      <button data-view="downloads"><i>⬇</i>Downloads</button>
+      <div class="nav-sep"></div>
+      <button data-view="settings"><i>⚙</i>Settings</button>
+    </nav>
+    <div id="side-subs"><h4>Subscriptions</h4><div id="side-subs-list"></div></div>
+    <div id="side-version"></div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <div id="searchbox">
+        <input id="search-input" type="text" placeholder="Search videos, music, channels…" autocomplete="off">
+        <button id="search-btn" title="Search">⌕</button>
+      </div>
+      <button id="update-pill" class="hidden"></button>
+    </header>
+    <div id="chips" class="hidden"></div>
+    <section id="content"></section>
+  </main>
+</div>
+
+<div id="music-bar" class="hidden">
+  <img id="music-cover" alt="">
+  <div class="music-meta"><div id="music-title"></div><div id="music-artist"></div></div>
+  <button id="music-prev" title="Previous">⏮</button>
+  <button id="music-play" title="Play / pause">▶</button>
+  <button id="music-next" title="Next">⏭</button>
+  <input id="music-seek" type="range" min="0" max="1000" value="0">
+  <span id="music-time">0:00 / 0:00</span>
+  <button id="music-close" title="Stop">✕</button>
+  <audio id="music-audio"></audio>
+</div>
+
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

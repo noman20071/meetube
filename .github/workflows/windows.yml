@@ -1,0 +1,152 @@
+# MeeTube for Windows x64 — automatic build + release.
+#
+# The Windows app lives in windows/ on THIS branch (main), next to the
+# Android app, so there is no separate branch to keep in sync:
+# - Push changes under windows/            -> build + release a new version
+# - Push a new Android versionName on main -> build + release a new version
+#   (based-on version recorded in the release notes)
+# - Daily schedule                         -> same check, in case a sync
+#   landed without touching the files above
+# - Manual run                             -> always build + release
+#
+# Every release is tagged windows-vX.Y.Z and carries exactly one asset,
+# MeeTube-Windows-x64-Setup.exe. The installed app checks these releases
+# and updates IN PLACE: same appId, same NSIS guid, same install folder,
+# user data in %APPDATA%\MeeTube is never touched. Never change appId,
+# productName, the NSIS guid or the asset name, or updates would install
+# side-by-side instead of over the previous version.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+      - "mobile/build.gradle"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      version: ${{ steps.decide.outputs.version }}
+      upstream: ${{ steps.decide.outputs.upstream }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          UPSTREAM=$(grep -oE 'versionName "[0-9]+\.[0-9]+\.[0-9]+' mobile/build.gradle | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          echo "Android versionName on main: $UPSTREAM"
+          LATEST=$(gh api "repos/${{ github.repository }}/releases?per_page=50" \
+            --jq '[.[] | select(.tag_name | startswith("windows-v"))] | first // empty | .tag_name + " " + (.body // "")' || true)
+          LATEST_TAG=$(echo "$LATEST" | awk '{print $1}')
+          BASED_ON=$(echo "$LATEST" | grep -oE 'Based on MeeTube Android [0-9]+\.[0-9]+\.[0-9]+' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
+          echo "Latest windows release: ${LATEST_TAG:-none} (based on Android ${BASED_ON:-unknown})"
+          if [ -z "$LATEST_TAG" ]; then
+            NEXT="1.0.0"
+          else
+            V=${LATEST_TAG#windows-v}
+            NEXT=$(echo "$V" | awk -F. '{printf "%d.%d.%d", $1, $2, $3 + 1}')
+          fi
+          BUILD=false
+          case "$EVENT" in
+            workflow_dispatch) BUILD=true ;;
+            push) BUILD=true ;;
+            schedule)
+              if [ "$UPSTREAM" != "$BASED_ON" ]; then BUILD=true; fi
+              ;;
+          esac
+          # A push that only bumped the Android version to one we already
+          # released for does not need another Windows build.
+          if [ "$EVENT" = "push" ] && [ -n "$BASED_ON" ] && [ "$UPSTREAM" = "$BASED_ON" ]; then
+            if ! git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^(windows/|\.github/workflows/windows\.yml)'; then
+              BUILD=false
+            fi
+          fi
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "upstream=$UPSTREAM" >> "$GITHUB_OUTPUT"
+          echo "Decision: build=$BUILD version=$NEXT upstream=$UPSTREAM"
+
+  build:
+    needs: decide
+    if: needs.decide.outputs.build == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+      - name: Set Windows version
+        working-directory: windows
+        shell: bash
+        run: npm version --no-git-tag-version "${{ needs.decide.outputs.version }}"
+      - name: Fetch playback engine (yt-dlp + ffmpeg, x64)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force windows/bin | Out-Null
+          Invoke-WebRequest "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile windows/bin/yt-dlp.exe
+          Invoke-WebRequest "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile "$env:RUNNER_TEMP/ffmpeg.zip"
+          Expand-Archive "$env:RUNNER_TEMP/ffmpeg.zip" -DestinationPath "$env:RUNNER_TEMP/ffmpeg"
+          $ff = Get-ChildItem "$env:RUNNER_TEMP/ffmpeg" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          Copy-Item $ff.FullName windows/bin/ffmpeg.exe
+          windows/bin/yt-dlp.exe --version
+          windows/bin/ffmpeg.exe -version | Select-Object -First 1
+      - name: Install dependencies
+        working-directory: windows
+        run: npm ci --no-audit --no-fund
+      - name: Build Windows x64 installer
+        working-directory: windows
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Verify installer
+        shell: pwsh
+        run: |
+          $exe = "windows/dist/MeeTube-Windows-x64-Setup.exe"
+          if (-not (Test-Path $exe)) { Get-ChildItem windows/dist; throw "installer missing" }
+          $item = Get-Item $exe
+          Write-Host "Installer: $($item.Name) $([math]::Round($item.Length/1MB,1)) MB"
+          Write-Host "SHA256: $((Get-FileHash $exe -Algorithm SHA256).Hash)"
+      - name: Publish release (in-place update source)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.decide.outputs.version }}"
+          UPSTREAM="${{ needs.decide.outputs.upstream }}"
+          cat > notes.md <<EOF
+          MeeTube for Windows x64 — version $VERSION
+
+          Based on MeeTube Android $UPSTREAM (main branch).
+
+          Install MeeTube-Windows-x64-Setup.exe. If MeeTube is already
+          installed, this installs OVER it — no uninstall needed, and your
+          history, subscriptions, downloads list and settings stay.
+          The app also checks this page by itself and offers the update.
+
+          Wide-screen desktop UI: sidebar, full-width video grid, watch page
+          with recommendations beside the player, Shorts, MeeTune music,
+          downloads up to 4K, SponsorBlock, real dislike counts, no ads.
+          EOF
+          gh release create "windows-v$VERSION" \
+            "windows/dist/MeeTube-Windows-x64-Setup.exe" \
+            --title "MeeTube for Windows $VERSION" \
+            --notes-file notes.md \
+            --target "${{ github.sha }}"
