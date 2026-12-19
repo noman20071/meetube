@@ -56,7 +56,7 @@ jobs:
           echo "Android versionName on main: $UPSTREAM"
           LATEST=$(gh api "repos/${{ github.repository }}/releases?per_page=50" \
             --jq '[.[] | select(.tag_name | startswith("windows-v"))] | first // empty | .tag_name + " " + (.body // "")' || true)
-          LATEST_TAG=$(echo "$LATEST" | awk '{print $1}')
+          LATEST_TAG=$(echo "$LATEST" | head -1 | awk '{print $1}')
           BASED_ON=$(echo "$LATEST" | grep -oE 'Based on MeeTube Android [0-9]+\.[0-9]+\.[0-9]+' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
           echo "Latest windows release: ${LATEST_TAG:-none} (based on Android ${BASED_ON:-unknown})"
           if [ -z "$LATEST_TAG" ]; then
