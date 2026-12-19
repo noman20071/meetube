@@ -220,3 +220,9 @@ video::cue{background:rgba(0,0,0,.75);font-size:20px}
   background:rgba(40,40,47,.97);border:1px solid rgba(255,255,255,.16);color:#fff;
   padding:14px 24px;border-radius:999px;font-size:15px;max-width:82vw;text-align:center;
   box-shadow:0 16px 50px rgba(0,0,0,.55)}
+.ic-inline{width:22px;height:22px;display:inline-block;vertical-align:-5px}
+.tile .ic .ic-inline{width:30px;height:30px}
+.big-play .ic-inline{width:38px;height:38px}
+.you-head .avatar .ic-inline{width:52px;height:52px}
+.ctlrow .ic-inline{width:24px;height:24px;vertical-align:middle}
+#music-bar .ic-inline{width:26px;height:26px;vertical-align:middle}

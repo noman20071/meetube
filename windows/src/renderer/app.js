@@ -1,5 +1,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
+const ICONS = {"thumbUp": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9,21h9c0.83,0 1.54,-0.5 1.84,-1.22l3.02,-7.05c0.09,-0.23 0.14,-0.47 0.14,-0.73v-2c0,-1.1 -0.9,-2 -2,-2h-6.31l0.95,-4.57 0.03,-0.32c0,-0.41 -0.17,-0.79 -0.44,-1.06L14.17,1 7.58,7.59C7.22,7.95 7,8.45 7,9v10c0,1.1 0.9,2 2,2zM9,9l4.34,-4.34L12,10h9v2l-3,7H9V9zM1,9h4v12H1z\" fill=\"currentColor\"/></svg>", "thumbUpFill": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M1,21h4V9H1V21zM23,10c0,-1.1 -0.9,-2 -2,-2h-6.31l0.95,-4.57 0.03,-0.32c0,-0.41 -0.17,-0.79 -0.44,-1.06L14.17,1 7.59,7.59C7.22,7.95 7,8.45 7,9v10c0,1.1 0.9,2 2,2h9c0.83,0 1.54,-0.5 1.84,-1.22l3.02,-7.05c0.09,-0.23 0.14,-0.47 0.14,-0.73V10z\" fill=\"currentColor\"/></svg>", "thumbDown": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15,3H6c-0.83,0 -1.54,0.5 -1.84,1.22l-3.02,7.05c-0.09,0.23 -0.14,0.47 -0.14,0.73v2c0,1.1 0.9,2 2,2h6.31l-0.95,4.57 -0.03,0.32c0,0.41 0.17,0.79 0.44,1.06L9.83,23l6.59,-6.59c0.36,-0.36 0.58,-0.86 0.58,-1.41V5c0,-1.1 -0.9,-2 -2,-2zM15,15l-4.34,4.34L12,14H3v-2l3,-7h9v10zM19,3h4v12h-4z\" fill=\"currentColor\"/></svg>", "share": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14,4.8L20.8,11.6 14,18.4V14.6C8.9,14.5 5.6,16.3 3.4,19.6 4,14.3 7.4,9.6 14,8.7z\" fill=\"currentColor\"/></svg>", "download": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z\" fill=\"currentColor\"/></svg>", "playlistAdd": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14,10L2,10v2h12v-2zM14,6L2,6v2h12L14,6zM18,14v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2,16h8v-2L2,14v2z\" fill=\"currentColor\"/></svg>", "subs": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18,1L6,1a2,2 0,0 0,-2 2h16a2,2 0,0 0,-2 -2ZM21,5L3,5a2,2 0,0 0,-2 2v13a2,2 0,0 0,2 2h18a2,2 0,0 0,2 -2L23,7a2,2 0,0 0,-2 -2ZM3,20L3,7h18v13L3,20ZM16,13.5L10,10v7l6,-3.5Z\" fill=\"currentColor\"/></svg>", "downloads": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19,9h-4V3H9v6H5l7,7 7,-7zM11,11V5h2v6h1.17L12,13.17 9.83,11H11zM5,18h14v2H5z\" fill=\"currentColor\"/></svg>", "watchLater": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7H11v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z\" fill=\"currentColor\"/></svg>", "history": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12,1C5.925,1 1,5.925 1,12s4.925,11 11,11 11,-4.925 11,-11S18.075,1 12,1ZM12,3a9,9 0,1 1,0 18.001A9,9 0,0 1,12 3ZM12,6a1,1 0,0 0,-1 1v5.565l0.485,0.292 3.33,2a1,1 0,0 0,1.03 -1.714L13,11.435L13,7a1,1 0,0 0,-1 -1Z\" fill=\"currentColor\"/></svg>", "playlists": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15,6L3,6v2h12L15,6zM15,10L3,10v2h12v-2zM3,16h8v-2L3,14v2zM17,6v8.18c-0.31,-0.11 -0.65,-0.18 -1,-0.18 -1.66,0 -3,1.34 -3,3s1.34,3 3,3 3,-1.34 3,-3L19,8h3L22,6h-5z\" fill=\"currentColor\"/></svg>", "play": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8.75,6.37 L13.18,9.18 L13.18,14.82 L8.75,17.63 Z M13.18,9.18 L17.6,12 L13.18,14.82 Z\" fill=\"currentColor\"/></svg>", "pause": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.75,5.75 L9.25,5.75 L9.25,18.25 L6.75,18.25 Z M14.75,5.75 L17.25,5.75 L17.25,18.25 L14.75,18.25 Z\" fill=\"currentColor\"/></svg>", "next": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.75,16.55L13.2,12L6.75,7.45zM16.75,6.75h0.5v10.5h-0.5z\" fill=\"currentColor\"/></svg>", "prev": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.75,6.75h0.5v10.5h-0.5zM10.8,12L17.25,16.55V7.45z\" fill=\"currentColor\"/></svg>", "volUp": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z\" fill=\"currentColor\"/></svg>", "volOff": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z\" fill=\"currentColor\"/></svg>", "fullscreen": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7,14L5,14v5h5v-2L7,17v-3zM5,10h2L7,7h3L10,5L5,5v5zM17,17h-3v2h5v-5h-2v3zM14,5v2h3v3h2L19,5h-5z\" fill=\"currentColor\"/></svg>", "pip": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19,7h-8v6h8V7zM17,11h-4V9h4V11zM21,3H3C1.9,3 1,3.9 1,5v14c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V5C23,3.9 22.1,3 21,3zM21,19.01H3V4.98h18V19.01z\" fill=\"currentColor\"/></svg>", "quality": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,7h2L17,5h4L21,3h-4L17,1h-2v6z\" fill=\"currentColor\"/></svg>", "cc": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19,4H5C3.9,4 3,4.9 3,6v12c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V6C21,4.9 20.1,4 19,4zM11,11H9.5v-0.5h-2v3h2V13H11v1c0,0.55 -0.45,1 -1,1H7c-0.55,0 -1,-0.45 -1,-1v-4c0,-0.55 0.45,-1 1,-1h3c0.55,0 1,0.45 1,1V11zM18,11h-1.5v-0.5h-2v3h2V13H18v1c0,0.55 -0.45,1 -1,1h-3c-0.55,0 -1,-0.45 -1,-1v-4c0,-0.55 0.45,-1 1,-1h3c0.55,0 1,0.45 1,1V11z\" fill=\"currentColor\"/></svg>", "speed": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.38,8.57l-1.23,1.85a8,8 0,0 1,-0.22 7.58H5.07A8,8 0,0 1,15.58 6.85l1.85,-1.23A10,10 0,0 0,3.35 19a2,2 0,0 0,1.72 1h13.85a2,2 0,0 0,1.74 -1,10 10,0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0,0 0,2.83 0l5.66,-8.49 -8.49,5.66a2,2 0,0 0,0 2.83z\" fill=\"currentColor\"/></svg>", "you": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z\" fill=\"currentColor\"/></svg>", "shorts": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9,2.5h6a3.5,3.5 0,0 1,3.5 3.5v12a3.5,3.5 0,0 1,-3.5 3.5h-6a3.5,3.5 0,0 1,-3.5 -3.5v-12a3.5,3.5 0,0 1,3.5 -3.5z\" fill=\"currentColor\"/><path d=\"M10.5,9.2v5.6l4.6,-2.8z\" fill=\"currentColor\"/></svg>", "heart": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M16.5,3c-1.74,0 -3.41,0.81 -4.5,2.09C10.91,3.81 9.24,3 7.5,3 4.42,3 2,5.42 2,8.5c0,3.78 3.4,6.86 8.55,11.54L12,21.35l1.45,-1.32C18.6,15.36 22,12.28 22,8.5 22,5.42 19.58,3 16.5,3zM12.1,18.55l-0.1,0.1 -0.1,-0.1C7.14,14.24 4,11.39 4,8.5 4,6.5 5.5,5 7.5,5c1.54,0 3.04,0.99 3.57,2.36h1.87C13.46,5.99 14.96,5 16.5,5c2,0 3.5,1.5 3.5,3.5 0,2.89 -3.14,5.74 -7.9,10.05z\" fill=\"currentColor\"/></svg>", "music": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12,3v10.55c-0.59,-0.34 -1.27,-0.55 -2,-0.55 -2.21,0 -4,1.79 -4,4s1.79,4 4,4 4,-1.79 4,-4V7h4V3h-6z\" fill=\"currentColor\"/></svg>", "games": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7,6h10q3,0 3.8,3.3l1.2,6.1q0.6,3.4 -1.7,3.4q-1.2,0 -2.1,-1.1l-2.4,-2.5H8.2l-2.4,2.5q-1,1.1 -2.1,1.1q-2.3,0 -1.7,-3.4l1.2,-6.1Q4,6 7,6ZM7,8v2H5v2h2v2h2v-2h2v-2H9V8ZM15.5,10.5a1.2,1.2 0,1 0,0.01,0ZM18.5,8.5a1.2,1.2 0,1 0,0.01,0Z\" fill=\"currentColor\"/></svg>", "radio": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7.76,16.24C6.67,15.16 6,13.66 6,12s0.67,-3.16 1.76,-4.24l1.42,1.42C8.45,9.9 8,10.9 8,12c0,1.1 0.45,2.1 1.17,2.83L7.76,16.24zM16.24,16.24l-1.42,-1.42C15.55,14.1 16,13.1 16,12s-0.45,-2.1 -1.17,-2.83l1.42,-1.42C17.33,8.84 18,10.34 18,12S17.33,15.16 16.24,16.24zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2s2,-0.9 2,-2S13.1,10 12,10zM20,12c0,2.21 -0.9,4.21 -2.35,5.65l1.42,1.42C20.88,17.26 22,14.76 22,12s-1.12,-5.26 -2.93,-7.07l-1.42,1.42C19.1,7.79 20,9.79 20,12zM6.35,6.35L4.93,4.93C3.12,6.74 2,9.24 2,12s1.12,5.26 2.93,7.07l1.42,-1.42C4.9,16.21 4,14.21 4,12S4.9,7.79 6.35,6.35z\" fill=\"currentColor\"/></svg>", "hyped": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m354-287 126-76 126 77-33-144 111-96-146-13-58-136-58 135-146 13 111 97-33 143ZM233-120l65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Zm247-350Z\" fill=\"currentColor\"/></svg>", "explore": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12,10.9c-0.61,0 -1.1,0.49 -1.1,1.1s0.49,1.1 1.1,1.1c0.61,0 1.1,-0.49 1.1,-1.1s-0.49,-1.1 -1.1,-1.1zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM14.19,14.19L6,18l3.81,-8.19L18,6l-3.81,8.19z\" fill=\"currentColor\"/></svg>", "close": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z\" fill=\"currentColor\"/></svg>", "bookmark": "<svg class=\"ic-inline\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17,3H7c-1.1,0 -2,0.9 -2,2v16l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2zM17,18l-5,-2.18L7,18V5h10v13z\" fill=\"currentColor\"/></svg>"};
+function icon(n){return ICONS[n]||'';}
+
 const content = $('#content');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function fmtViews(v) {
@@ -152,18 +155,18 @@ function loadYou() {
   setNav('you'); setChips(false); destroyPlayer();
   const tile = (ic, t, act) => '<div class="tile" data-act="' + act + '"><div class="ic">' + ic + '</div><div class="t">' + t + '</div></div>';
   content.innerHTML = '<div class="you-wrap">' +
-    '<div class="you-head"><div class="avatar">👤</div><h2>Sign in</h2></div>' +
+    '<div class="you-head"><div class="avatar">' + icon('you') + '</div><h2>Sign in</h2></div>' +
     '<div class="you-pills"><button id="you-accounts">Accounts</button><button id="you-settings">Settings</button></div>' +
     '<div class="you-sec">History <span class="chev">›</span></div>' +
-    '<div class="tile-grid">' + tile('▦', 'Subscriptions', 'subs') + tile('⬇', 'Downloads', 'downloads') +
-    tile('◷', 'Watch later', 'library') + tile('👍', 'Liked videos', 'library') + '</div>' +
+    '<div class="tile-grid">' + tile(icon('subs'), 'Subscriptions', 'subs') + tile(icon('downloads'), 'Downloads', 'downloads') +
+    tile(icon('watchLater'), 'Watch later', 'library') + tile(icon('thumbUp'), 'Liked videos', 'library') + '</div>' +
     '<div class="you-sec">Library</div>' +
-    '<div class="tile-grid">' + tile('▤', 'Playlists', 'library') + tile('▶', 'My videos', 'history') +
-    tile('♥', 'MeeTune', 'music') + tile('⚡', 'Shorts', 'shorts') + '</div>' +
+    '<div class="tile-grid">' + tile(icon('playlists'), 'Playlists', 'library') + tile(icon('play'), 'My videos', 'history') +
+    tile(icon('heart'), 'MeeTune', 'music') + tile(icon('shorts'), 'Shorts', 'shorts') + '</div>' +
     '<div class="you-sec">Explore</div>' +
-    '<div class="tile-grid">' + tile('🧒', 'Kids', 'explore:Kids') + tile('🏆', 'Sports', 'explore:Sports') +
-    tile('📡', 'Live', 'explore:Live') + tile('🎮', 'Gaming', 'explore:Gaming') +
-    tile('📰', 'News', 'explore:News') + tile('♪', 'Music', 'music') + '</div></div>';
+    '<div class="tile-grid">' + tile(icon('you'), 'Kids', 'explore:Kids') + tile(icon('hyped'), 'Sports', 'explore:Sports') +
+    tile(icon('radio'), 'Live', 'explore:Live') + tile(icon('games'), 'Gaming', 'explore:Gaming') +
+    tile(icon('explore'), 'News', 'explore:News') + tile(icon('music'), 'Music', 'music') + '</div></div>';
   $('#you-settings').onclick = loadSettings;
   $('#you-accounts').onclick = () => toast('Accounts are not signed in on Windows yet — subscriptions and history are saved on this PC.');
   content.querySelectorAll('.tile').forEach(t => t.onclick = () => {
@@ -208,7 +211,7 @@ async function loadSubs() {
       api(window.meetube.channel(s.id, 8)).catch(() => [])));
     const items = [].concat.apply([], batches);
     content.innerHTML = '<div class="sub-row">' +
-      '<div class="sub-item" data-all="1"><div class="avatar">▦</div><div class="n">All</div></div>' +
+      '<div class="sub-item" data-all="1"><div class="avatar">' + icon('subs') + '</div><div class="n">All</div></div>' +
       subs.map(x => '<div class="sub-item" data-chan="' + esc(x.id) + '" data-name="' + esc(x.name) + '"><div class="avatar">' +
         esc((x.name || '?').trim().charAt(0).toUpperCase()) + '</div><div class="n">' + esc(x.name) + '</div></div>').join('') +
       '</div><div class="grid">' + items.map(cardHtml).join('') + '</div>';
@@ -280,7 +283,7 @@ function setupPlayer(info, opts) {
     if (!player.seeking) $('#seek').value = dur ? Math.round(t / dur * 1000) : 0;
     $('#time-label').textContent = fmtTime(t) + ' / ' + fmtTime(dur);
     const paused = player.combined ? video.paused : audio.paused;
-    $('#btn-play').textContent = paused ? '▶' : '⏸';
+    $('#btn-play').innerHTML = icon(paused ? 'play' : 'pause');
     bigPlay.classList.toggle('hidden', !paused);
     wrap.classList.toggle('paused', paused);
   };
@@ -326,7 +329,7 @@ function setupPlayer(info, opts) {
   seek.onchange = () => { const dur = audio.duration || video.duration || 0; player.seekTo(seek.value / 1000 * dur); player.seeking = false; };
   const vol = $('#vol'); vol.value = settings.volume;
   vol.oninput = () => { settings.volume = Number(vol.value); audio.volume = settings.volume; if (player.combined) video.volume = settings.volume; saveSettings(); };
-  $('#btn-mute').onclick = () => { audio.muted = !audio.muted; video.muted = player.combined ? audio.muted : true; $('#btn-mute').textContent = audio.muted ? '🔇' : '🔊'; };
+  $('#btn-mute').onclick = () => { audio.muted = !audio.muted; video.muted = player.combined ? audio.muted : true; $('#btn-mute').innerHTML = icon(audio.muted ? 'volOff' : 'volUp'); };
   $('#btn-fs').onclick = toggleFullscreen;
   $('#btn-pip').onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); else video.requestPictureInPicture().catch(() => toast('Picture-in-picture is not available here.')); };
   $('#btn-cc').onclick = () => {
@@ -366,17 +369,17 @@ function playerHtml(shorts) {
   return '<div class="' + (shorts ? 'shorts-player' : 'player-wrap') + '" id="player-wrap">' +
     '<video id="player-video" playsinline poster=""></video><audio id="player-audio"></audio>' +
     '<div class="buffering hidden" id="buffering"><div class="spinner"></div></div>' +
-    '<div class="big-play hidden" id="big-play"><span>▶</span></div>' +
+    '<div class="big-play hidden" id="big-play"><span>' + icon('play') + '</span></div>' +
     '<div class="menu hidden" id="quality-menu"></div><div class="menu hidden" id="speed-menu"></div>' +
     '<div class="controls"><div class="seekrow"><input type="range" id="seek" min="0" max="1000" value="0"></div>' +
-    '<div class="ctlrow"><button id="btn-play" title="Play / pause (Space)">▶</button>' +
-    '<button id="btn-mute" title="Mute (M)">🔊</button><input type="range" id="vol" min="0" max="1" step="0.05">' +
+    '<div class="ctlrow"><button id="btn-play" title="Play / pause (Space)">' + icon('play') + '</button>' +
+    '<button id="btn-mute" title="Mute (M)">' + icon('volUp') + '</button><input type="range" id="vol" min="0" max="1" step="0.05">' +
     '<span id="time-label">0:00 / 0:00</span><span class="spacer"></span>' +
-    '<button id="btn-cc" title="Captions">CC</button>' +
-    '<button id="btn-speed" title="Speed">1×</button>' +
-    '<button id="btn-quality" title="Quality">⚙</button>' +
-    (shorts ? '' : '<button id="btn-pip" title="Picture in picture">⧉</button>') +
-    '<button id="btn-fs" title="Fullscreen (F)">⛶</button></div></div></div>';
+    '<button id="btn-cc" title="Captions">' + icon('cc') + '</button>' +
+    '<button id="btn-speed" title="Speed">' + icon('speed') + '</button>' +
+    '<button id="btn-quality" title="Quality">' + icon('quality') + '</button>' +
+    (shorts ? '' : '<button id="btn-pip" title="Picture in picture">' + icon('pip') + '</button>') +
+    '<button id="btn-fs" title="Fullscreen (F)">' + icon('fullscreen') + '</button></div></div></div>';
 }
 
 /* ---------- watch page ---------- */
@@ -397,11 +400,11 @@ async function openWatch(item) {
     '<div class="avatar" id="chan-avatar">' + esc((info.channel || '?').trim().charAt(0).toUpperCase()) + '</div>' +
     '<div><div class="name" id="chan-name">' + esc(info.channel) + '</div><div class="sub">' + fmtViews(info.views) + '</div></div>' +
     '<button class="pill primary' + (subbed ? ' subbed' : '') + '" id="btn-sub">' + (subbed ? 'Subscribed ✓' : 'Subscribe') + '</button></div>' +
-    '<button class="pill' + (liked ? ' on' : '') + '" id="btn-like">👍 ' + fmtNum(info.likes) + '</button>' +
-    (info.dislikes != null ? '<span class="pill" title="Return YouTube Dislike">👎 ' + fmtNum(info.dislikes) + '</span>' : '') +
-    '<button class="pill" id="btn-save">' + (saved ? 'Saved ✓' : '＋ Save') + '</button>' +
-    '<button class="pill" id="btn-download">⬇ Download</button>' +
-    '<button class="pill" id="btn-share">↗ Share</button></div>' +
+    '<button class="pill' + (liked ? ' on' : '') + '" id="btn-like">' + icon('thumbUp') + ' ' + fmtNum(info.likes) + '</button>' +
+    (info.dislikes != null ? '<span class="pill" title="Return YouTube Dislike">' + icon('thumbDown') + ' ' + fmtNum(info.dislikes) + '</span>' : '') +
+    '<button class="pill" id="btn-save">' + (saved ? 'Saved ✓' : icon('playlistAdd') + ' Save') + '</button>' +
+    '<button class="pill" id="btn-download">' + icon('download') + ' Download</button>' +
+    '<button class="pill" id="btn-share">' + icon('share') + ' Share</button></div>' +
     '<div class="comments-card" id="comments-card"><h4>Comments<span>tap to load</span></h4><div id="comments"></div></div>' +
     '<div class="desc"><div class="views">' + fmtViews(info.views) +
     (info.uploadDate ? ' · ' + esc(info.uploadDate.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')) : '') +
@@ -421,7 +424,7 @@ async function openWatch(item) {
   };
   const slim = { id: info.id, title: info.title, channel: info.channel, channelId: info.channelId, thumb: info.thumb, duration: info.duration, views: info.views };
   $('#btn-like').onclick = e => { const now = toggleInList('liked', slim); e.target.classList.toggle('on', now); toast(now ? 'Added to Liked videos' : 'Removed from Liked'); };
-  $('#btn-save').onclick = e => { const now = toggleInList('saved', slim); e.target.textContent = now ? 'Saved ✓' : '＋ Save'; toast(now ? 'Saved to Watch later' : 'Removed from Watch later'); };
+  $('#btn-save').onclick = e => { const now = toggleInList('saved', slim); e.target.innerHTML = now ? 'Saved ✓' : icon('playlistAdd') + ' Save'; toast(now ? 'Saved to Watch later' : 'Removed from Watch later'); };
   $('#btn-share').onclick = () => {
     const url = 'https://www.youtube.com/watch?v=' + info.id;
     if (navigator.clipboard) navigator.clipboard.writeText(url);
@@ -437,7 +440,7 @@ async function openWatch(item) {
       $('#comments').innerHTML = list.length ? list.map(c =>
         '<div class="comment">' + (c.avatar ? '<img src="' + esc(c.avatar) + '" alt="">' : '<img alt="">') +
         '<div><div class="who">' + esc(c.author) + '<span>' + esc(c.time) + (c.pinned ? ' · 📌 Pinned' : '') + '</span></div>' +
-        '<p>' + esc(c.text) + '</p><div class="likes">👍 ' + fmtNum(c.likes) + '</div></div></div>').join('')
+        '<p>' + esc(c.text) + '</p><div class="likes">' + icon('thumbUp') + ' ' + fmtNum(c.likes) + '</div></div></div>').join('')
         : '<p style="color:var(--muted)">No comments.</p>';
     } catch (err) { $('#comments').innerHTML = '<p style="color:var(--muted)">Could not load comments: ' + esc(err.message) + '</p>'; }
   };
@@ -485,7 +488,7 @@ function loadDownloads() {
     '<div class="a">' + esc(d.channel) + ' · ' + (d.status === 'done' ? 'Done ✓' : d.status === 'failed' ? 'Failed: ' + esc(d.error || '') : 'Downloading ' + Math.round(d.pct) + '%') + '</div>' +
     (d.status === 'downloading' ? '<div class="progress"><div style="width:' + d.pct + '%"></div></div>' : '') + '</div>' +
     (d.status === 'done' && d.file ? '<button class="pill" data-show="' + i + '">Show file</button>' : '') +
-    '<button class="pill" data-play="' + i + '">▶ Play</button></div>').join('');
+    '<button class="pill" data-play="' + i + '">' + icon('play') + ' Play</button></div>').join('');
   content.innerHTML = html;
   $('#open-dl-folder').onclick = () => window.meetube.openDownloads();
   content.querySelectorAll('[data-show]').forEach(b => b.onclick = () => window.meetube.showFile(downloads[Number(b.dataset.show)].file));
@@ -520,7 +523,7 @@ async function openShort(i) {
   content.innerHTML = '<div class="shorts-stage">' + playerHtml(true) +
     '<div class="shorts-side"><h2>' + esc(info.title) + '</h2>' +
     '<div class="meta">' + esc(info.channel) + ' · ' + fmtViews(info.views) +
-    (info.likes != null ? ' · 👍 ' + fmtNum(info.likes) : '') + '</div>' +
+    (info.likes != null ? ' · ' + fmtNum(info.likes) + ' likes' : '') + '</div>' +
     '<button class="pill" id="short-prev">↑ Previous</button>' +
     '<button class="pill primary" id="short-next">↓ Next Short</button>' +
     '<button class="pill" id="short-open">Open full watch page</button>' +
@@ -582,12 +585,16 @@ async function playSong(i) {
 }
 function wireMusicBar() {
   const a = musicAudio();
+  $('#music-prev').innerHTML = icon('prev');
+  $('#music-play').innerHTML = icon('play');
+  $('#music-next').innerHTML = icon('next');
+  $('#music-close').innerHTML = icon('close');
   $('#music-play').onclick = () => { a.paused ? a.play() : a.pause(); };
   $('#music-next').onclick = () => { if (musicIndex + 1 < musicQueue.length) playSong(musicIndex + 1); };
   $('#music-prev').onclick = () => { if (musicIndex > 0) playSong(musicIndex - 1); };
   $('#music-close').onclick = stopMusic;
-  a.addEventListener('play', () => { $('#music-play').textContent = '⏸'; });
-  a.addEventListener('pause', () => { $('#music-play').textContent = '▶'; });
+  a.addEventListener('play', () => { $('#music-play').innerHTML = icon('pause'); });
+  a.addEventListener('pause', () => { $('#music-play').innerHTML = icon('play'); });
   a.addEventListener('ended', () => { if (musicIndex + 1 < musicQueue.length) playSong(musicIndex + 1); });
   a.addEventListener('timeupdate', () => {
     if (a.duration) $('#music-seek').value = Math.round(a.currentTime / a.duration * 1000);
