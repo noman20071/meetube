@@ -8,35 +8,22 @@
 </head>
 <body>
 <div id="app">
-  <aside id="sidebar">
-    <div class="brand" id="brand"><img src="logo.png" alt=""><span>MeeTube</span></div>
-    <nav id="nav">
-      <button data-view="home" class="active"><i>⌂</i>Home</button>
-      <button data-view="shorts"><i>⚡</i>Shorts</button>
-      <button data-view="subs"><i>▦</i>Subscriptions</button>
-      <button data-view="music"><i>♪</i>MeeTune</button>
-      <div class="nav-sep"></div>
-      <button data-view="history"><i>◷</i>History</button>
-      <button data-view="library"><i>♥</i>Library</button>
-      <button data-view="downloads"><i>⬇</i>Downloads</button>
-      <div class="nav-sep"></div>
-      <button data-view="settings"><i>⚙</i>Settings</button>
-    </nav>
-    <div id="side-subs"><h4>Subscriptions</h4><div id="side-subs-list"></div></div>
-    <div id="side-version"></div>
-  </aside>
-
-  <main id="main">
-    <header id="topbar">
-      <div id="searchbox">
-        <input id="search-input" type="text" placeholder="Search videos, music, channels…" autocomplete="off">
-        <button id="search-btn" title="Search">⌕</button>
-      </div>
-      <button id="update-pill" class="hidden"></button>
-    </header>
-    <div id="chips" class="hidden"></div>
-    <section id="content"></section>
-  </main>
+  <header id="topbar">
+    <button id="brand" title="MeeTube — tap for MeeTune"><img src="logo.png" alt="MeeTube"></button>
+    <span class="top-spacer"></span>
+    <button id="update-pill" class="hidden"></button>
+    <button class="top-icon" id="cast-btn" title="Cast">📺</button>
+    <button class="top-icon" id="top-search-btn" title="Search">⌕</button>
+  </header>
+  <div id="chips" class="hidden"></div>
+  <main id="content"></main>
+  <nav id="tabbar">
+    <button data-view="home" class="active"><i>⌂</i></button>
+    <button data-view="shorts"><i>⚡</i></button>
+    <button data-view="search"><i>⌕</i></button>
+    <button data-view="subs"><i>▦</i></button>
+    <button data-view="you"><i>👤</i></button>
+  </nav>
 </div>
 
 <div id="music-bar" class="hidden">

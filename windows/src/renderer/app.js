@@ -51,23 +51,19 @@ function toggleSub(channelId, name) {
   store.set('subs', subs); renderSideSubs();
   return i < 0;
 }
-function renderSideSubs() {
-  const subs = store.get('subs', []);
-  $('#side-subs').style.display = subs.length ? '' : 'none';
-  $('#side-subs-list').innerHTML = subs.slice(0, 12).map(s =>
-    '<button data-chan="' + esc(s.id) + '" data-name="' + esc(s.name) + '">' + esc(s.name) + '</button>').join('');
-  document.querySelectorAll('#side-subs-list button').forEach(b =>
-    b.onclick = () => openChannel(b.dataset.chan, b.dataset.name));
-}
+function renderSideSubs() {}
 
 /* ---------- cards ---------- */
 function cardHtml(v) {
   return '<article class="card" data-id="' + esc(v.id) + '">' +
     '<div class="thumbwrap"><img class="thumb" loading="lazy" src="' + esc(v.thumb) + '" alt="" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg\'">' +
-    (v.live ? '<span class="badge live">LIVE</span>' : (v.durationText || v.duration ? '<span class="badge">' + esc(v.durationText || fmtTime(v.duration)) + '</span>' : '')) +
-    '</div><h3>' + esc(v.title) + '</h3><div class="meta">' +
+    (v.live ? '<span class="badge live">● LIVE</span>' : '') +
+    (v.durationText || v.duration ? '<span class="badge">' + esc(v.durationText || fmtTime(v.duration)) + '</span>' : '') +
+    '</div><div class="below"><div class="avatar">' + esc((v.channel || '?').trim().charAt(0).toUpperCase()) + '</div>' +
+    '<div style="min-width:0"><h3>' + esc(v.title) + '</h3><div class="meta">' +
     '<span class="chan" data-chan="' + esc(v.channelId) + '" data-name="' + esc(v.channel) + '">' + esc(v.channel) + '</span>' +
-    (v.views != null ? '<br>' + fmtViews(v.views) : '') + '</div></article>';
+    (v.views != null ? ' • ' + fmtViews(v.views) : '') + '</div></div>' +
+    '<button class="dots" title="More">⋮</button></div></article>';
 }
 function bindCards(root, list) {
   root.querySelectorAll('.card').forEach((el, i) => {
@@ -92,7 +88,7 @@ async function api(promise) {
 }
 
 /* ---------- views ---------- */
-const CATEGORIES = ['All', 'Music', 'Gaming', 'Live', 'News', 'Sports', 'Tech', 'Movies', 'Comedy', 'Education', 'Podcasts', 'Travel', 'Food', 'Cars', 'Science'];
+const CATEGORIES = ['All', 'Music', 'Gaming', 'News', 'Sports', 'Live', 'Podcasts', 'Tech', 'Movies', 'Comedy', 'Education', 'Travel', 'Food', 'Science'];
 let currentView = 'home', homeCategory = 'All', searchQuery = '';
 function setChips(show) {
   const chips = $('#chips');
@@ -103,7 +99,7 @@ function setChips(show) {
 }
 function setNav(view) {
   currentView = view;
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
 }
 async function loadHome() {
   setNav('home'); setChips(true); loading();
@@ -116,19 +112,82 @@ async function doSearch(q) {
   try { showGrid('Results for “' + q + '”', await api(window.meetube.search(q, 36))); }
   catch (e) { fail(e.message); }
 }
+function loadSearch() {
+  setNav('search'); setChips(false); destroyPlayer();
+  const filters = ['All', 'Videos', 'Shorts', 'Live', 'Recently uploaded'];
+  content.innerHTML = '<div class="search-head"><button class="back" id="search-back">←</button>' +
+    '<div class="search-pill"><input id="search-input" type="text" placeholder="Search MeeTube" autocomplete="off" value="' + esc(searchQuery) + '">' +
+    '<button id="search-clear" title="Clear">✕</button><button id="search-go" title="Search">⌕</button></div></div>' +
+    '<div class="search-filters">' + filters.map((f, i) => '<button class="chip' + (i === 0 ? ' active' : '') + '" data-f="' + f + '">' + f + '</button>').join('') + '</div>' +
+    '<div id="search-results"><div class="empty">Search videos, Shorts, channels and music.</div></div>';
+  const input = $('#search-input'); input.focus();
+  const run = async (filter) => {
+    const q = input.value.trim(); if (!q) return;
+    searchQuery = q;
+    $('#search-results').innerHTML = '<div class="spinner"></div>';
+    let query = q;
+    if (filter === 'Shorts') query = q + ' #shorts';
+    if (filter === 'Live') query = q + ' live';
+    try {
+      let items = await api(window.meetube.search(query, 36));
+      if (filter === 'Shorts') items = items.filter(v => !v.duration || v.duration <= 180);
+      if (filter === 'Live') items = items.filter(v => v.live).concat(items.filter(v => !v.live));
+      const box = $('#search-results'); if (!box) return;
+      box.innerHTML = items.length ? '<div class="grid">' + items.map(cardHtml).join('') + '</div>' : '<div class="empty">No results.</div>';
+      bindCards(box, items);
+    } catch (e) { const box = $('#search-results'); if (box) box.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+  };
+  $('#search-go').onclick = () => run('All');
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') run('All'); });
+  $('#search-clear').onclick = () => { input.value = ''; input.focus(); };
+  $('#search-back').onclick = loadHome;
+  content.querySelectorAll('.search-filters .chip').forEach(b => b.onclick = () => {
+    content.querySelectorAll('.search-filters .chip').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); run(b.dataset.f);
+  });
+  if (searchQuery) run('All');
+}
+function loadYou() {
+  setNav('you'); setChips(false); destroyPlayer();
+  const tile = (ic, t, act) => '<div class="tile" data-act="' + act + '"><div class="ic">' + ic + '</div><div class="t">' + t + '</div></div>';
+  content.innerHTML = '<div class="you-wrap">' +
+    '<div class="you-head"><div class="avatar">👤</div><h2>Sign in</h2></div>' +
+    '<div class="you-pills"><button id="you-accounts">Accounts</button><button id="you-settings">Settings</button></div>' +
+    '<div class="you-sec">History <span class="chev">›</span></div>' +
+    '<div class="tile-grid">' + tile('▦', 'Subscriptions', 'subs') + tile('⬇', 'Downloads', 'downloads') +
+    tile('◷', 'Watch later', 'library') + tile('👍', 'Liked videos', 'library') + '</div>' +
+    '<div class="you-sec">Library</div>' +
+    '<div class="tile-grid">' + tile('▤', 'Playlists', 'library') + tile('▶', 'My videos', 'history') +
+    tile('♥', 'MeeTune', 'music') + tile('⚡', 'Shorts', 'shorts') + '</div>' +
+    '<div class="you-sec">Explore</div>' +
+    '<div class="tile-grid">' + tile('🧒', 'Kids', 'explore:Kids') + tile('🏆', 'Sports', 'explore:Sports') +
+    tile('📡', 'Live', 'explore:Live') + tile('🎮', 'Gaming', 'explore:Gaming') +
+    tile('📰', 'News', 'explore:News') + tile('♪', 'Music', 'music') + '</div></div>';
+  $('#you-settings').onclick = loadSettings;
+  $('#you-accounts').onclick = () => toast('Accounts are not signed in on Windows yet — subscriptions and history are saved on this PC.');
+  content.querySelectorAll('.tile').forEach(t => t.onclick = () => {
+    const a = t.dataset.act;
+    if (a.startsWith('explore:')) { homeCategory = a.slice(8); loadHome(); return; }
+    ({ subs: loadSubs, downloads: loadDownloads, library: loadLibrary, history: loadHistory, music: loadMusic, shorts: loadShorts }[a] || loadHome)();
+  });
+  content.scrollTop = 0;
+}
 async function openChannel(channelId, name) {
   if (!channelId) return;
   setNav(''); setChips(false); loading();
   try {
     const items = await api(window.meetube.channel(channelId, 36));
     const subbed = isSubbed(channelId);
-    content.innerHTML = '<div class="page-title">' + esc(name || 'Channel') + '</div>' +
-      '<p style="margin:-8px 0 20px"><button class="pill primary' + (subbed ? ' subbed' : '') + '" id="chan-sub">' +
-      (subbed ? 'Subscribed ✓' : 'Subscribe') + '</button></p><div class="grid">' + items.map(cardHtml).join('') + '</div>';
+    content.innerHTML = '<div class="chan-head"><div class="chan-banner"></div>' +
+      '<div class="chan-idrow"><div class="avatar">' + esc((name || '?').trim().charAt(0).toUpperCase()) + '</div>' +
+      '<div><h2>' + esc(name || 'Channel') + '</h2><div class="meta">Channel • ' + items.length + ' videos shown</div></div></div>' +
+      '<button class="chan-sub-btn' + (subbed ? ' subbed' : '') + '" id="chan-sub">' + (subbed ? 'Subscribed' : 'Subscribe') + '</button>' +
+      '<div class="chan-tabs"><span class="active">Videos</span><span>Shorts</span><span>Live</span><span>Playlists</span><span>Community</span></div>' +
+      '<div class="grid">' + items.map(cardHtml).join('') + '</div></div>';
     bindCards(content, items);
     $('#chan-sub').onclick = e => {
       const now = toggleSub(channelId, name || 'Channel');
-      e.target.textContent = now ? 'Subscribed ✓' : 'Subscribe';
+      e.target.textContent = now ? 'Subscribed' : 'Subscribe';
       e.target.classList.toggle('subbed', now);
       toast(now ? 'Subscribed to ' + (name || 'channel') : 'Unsubscribed');
     };
@@ -147,7 +206,14 @@ async function loadSubs() {
     const batches = await Promise.all(subs.slice(0, 8).map(s =>
       api(window.meetube.channel(s.id, 8)).catch(() => [])));
     const items = [].concat.apply([], batches);
-    showGrid('Latest from your subscriptions', items);
+    content.innerHTML = '<div class="sub-row">' +
+      '<div class="sub-item" data-all="1"><div class="avatar">▦</div><div class="n">All</div></div>' +
+      subs.map(x => '<div class="sub-item" data-chan="' + esc(x.id) + '" data-name="' + esc(x.name) + '"><div class="avatar">' +
+        esc((x.name || '?').trim().charAt(0).toUpperCase()) + '</div><div class="n">' + esc(x.name) + '</div></div>').join('') +
+      '</div><div class="grid">' + items.map(cardHtml).join('') + '</div>';
+    bindCards(content, items);
+    content.querySelectorAll('.sub-item[data-chan]').forEach(el => el.onclick = () => openChannel(el.dataset.chan, el.dataset.name));
+    content.scrollTop = 0;
   } catch (e) { fail(e.message); }
 }
 function loadHistory() {
@@ -262,7 +328,6 @@ function setupPlayer(info, opts) {
   $('#btn-mute').onclick = () => { audio.muted = !audio.muted; video.muted = player.combined ? audio.muted : true; $('#btn-mute').textContent = audio.muted ? '🔇' : '🔊'; };
   $('#btn-fs').onclick = toggleFullscreen;
   $('#btn-pip').onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); else video.requestPictureInPicture().catch(() => toast('Picture-in-picture is not available here.')); };
-  $('#btn-theater').onclick = () => { const w = $('#watch'); if (w) w.classList.toggle('theater'); };
   $('#btn-cc').onclick = () => {
     settings.captions = !settings.captions; saveSettings();
     if (video.textTracks[0]) video.textTracks[0].mode = settings.captions ? 'showing' : 'hidden';
@@ -309,7 +374,7 @@ function playerHtml(shorts) {
     '<button id="btn-cc" title="Captions">CC</button>' +
     '<button id="btn-speed" title="Speed">1×</button>' +
     '<button id="btn-quality" title="Quality">⚙</button>' +
-    (shorts ? '' : '<button id="btn-theater" title="Theater mode">▭</button><button id="btn-pip" title="Picture in picture">⧉</button>') +
+    (shorts ? '' : '<button id="btn-pip" title="Picture in picture">⧉</button>') +
     '<button id="btn-fs" title="Fullscreen (F)">⛶</button></div></div></div>';
 }
 
@@ -323,8 +388,10 @@ async function openWatch(item) {
   const subbed = isSubbed(info.channelId);
   const liked = inList('liked', info.id), saved = inList('saved', info.id);
   content.innerHTML =
-    '<div class="watch" id="watch"><div>' + playerHtml(false) +
+    '<div class="watch" id="watch">' + playerHtml(false) +
     '<h1>' + esc(info.title) + '</h1>' +
+    '<div class="subline">' + fmtViews(info.views) +
+    (info.uploadDate ? ' • ' + esc(info.uploadDate.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')) : '') + '</div>' +
     '<div class="watch-actions"><div class="chan-block">' +
     '<div class="avatar" id="chan-avatar">' + esc((info.channel || '?').trim().charAt(0).toUpperCase()) + '</div>' +
     '<div><div class="name" id="chan-name">' + esc(info.channel) + '</div><div class="sub">' + fmtViews(info.views) + '</div></div>' +
@@ -334,12 +401,12 @@ async function openWatch(item) {
     '<button class="pill" id="btn-save">' + (saved ? 'Saved ✓' : '＋ Save') + '</button>' +
     '<button class="pill" id="btn-download">⬇ Download</button>' +
     '<button class="pill" id="btn-share">↗ Share</button></div>' +
+    '<div class="comments-card" id="comments-card"><h4>Comments<span>tap to load</span></h4><div id="comments"></div></div>' +
     '<div class="desc"><div class="views">' + fmtViews(info.views) +
     (info.uploadDate ? ' · ' + esc(info.uploadDate.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')) : '') +
     (info.segments && info.segments.length ? ' · SponsorBlock: ' + info.segments.length + ' segment(s) will be skipped' : '') +
     '</div>' + esc(info.description || 'No description.') + '</div>' +
-    '<div class="comments"><h4>Comments</h4><div id="comments"><button class="pill" id="btn-comments">Load comments</button></div></div>' +
-    '</div><aside class="rail"><h4>Up next</h4><div id="rail"><div class="spinner"></div></div></aside></div>';
+    '<div class="upnext">Up next</div><div id="rail"><div class="spinner"></div></div></div>';
   content.scrollTop = 0;
   $('#player-video').poster = info.thumb;
   setupPlayer(info);
@@ -360,8 +427,10 @@ async function openWatch(item) {
     toast('Link copied: ' + url);
   };
   $('#btn-download').onclick = () => startDownload(info);
-  $('#btn-comments').onclick = async e => {
-    e.target.textContent = 'Loading…'; e.target.disabled = true;
+  let commentsLoaded = false;
+  $('#comments-card').onclick = async e => {
+    if (commentsLoaded) return; commentsLoaded = true;
+    $('#comments').innerHTML = '<p style="color:var(--muted)">Loading comments…</p>';
     try {
       const list = await api(window.meetube.comments(info.id));
       $('#comments').innerHTML = list.length ? list.map(c =>
@@ -382,12 +451,8 @@ async function openWatch(item) {
       for (const m of more) if (m.id !== info.id && !rel.some(r => r.id === m.id)) rel.push(m);
     }
     const rail = $('#rail'); if (!rail) return;
-    rail.innerHTML = rel.slice(0, 18).map(v =>
-      '<div class="rail-card" data-id="' + esc(v.id) + '"><div class="thumbwrap"><img loading="lazy" src="' + esc(v.thumb) + '" alt="">' +
-      (v.durationText || v.duration ? '<span class="badge">' + esc(v.durationText || fmtTime(v.duration)) + '</span>' : '') + '</div>' +
-      '<div><h5>' + esc(v.title) + '</h5><div class="meta">' + esc(v.channel) +
-      (v.views != null ? '<br>' + fmtViews(v.views) : '') + '</div></div></div>').join('');
-    rail.querySelectorAll('.rail-card').forEach((el, i) => el.onclick = () => openWatch(rel[i]));
+    rail.innerHTML = '<div class="grid">' + rel.slice(0, 18).map(cardHtml).join('') + '</div>';
+    bindCards(rail, rel.slice(0, 18));
   } catch (e) { const rail = $('#rail'); if (rail) rail.innerHTML = '<p style="color:var(--muted)">No recommendations.</p>'; }
 }
 
@@ -439,14 +504,8 @@ async function loadShorts() {
   try {
     shortsList = (await api(window.meetube.search('#shorts trending', 30)))
       .filter(v => !v.duration || v.duration <= 180);
-    content.innerHTML = '<div class="page-title">Shorts</div><div class="shorts-grid">' +
-      shortsList.map((v, i) => '<article class="short-card" data-i="' + i + '"><div class="thumbwrap">' +
-        '<img loading="lazy" src="https://i.ytimg.com/vi/' + esc(v.id) + '/hq720.jpg" alt="">' +
-        (v.durationText ? '<span class="badge">' + esc(v.durationText) + '</span>' : '') + '</div>' +
-        '<h3>' + esc(v.title) + '</h3><div class="meta">' + esc(v.channel) +
-        (v.views != null ? ' · ' + fmtViews(v.views) : '') + '</div></article>').join('') + '</div>';
-    content.querySelectorAll('.short-card').forEach(el => el.onclick = () => openShort(Number(el.dataset.i)));
-    content.scrollTop = 0;
+    if (!shortsList.length) { content.innerHTML = '<div class="empty">No Shorts found.</div>'; return; }
+    openShort(0);
   } catch (e) { fail(e.message); }
 }
 async function openShort(i) {
@@ -464,7 +523,7 @@ async function openShort(i) {
     '<button class="pill" id="short-prev">↑ Previous</button>' +
     '<button class="pill primary" id="short-next">↓ Next Short</button>' +
     '<button class="pill" id="short-open">Open full watch page</button>' +
-    '<button class="pill" id="short-back">← All Shorts</button></div></div>';
+    '<button class="pill" id="short-back">↻ Refresh Shorts</button></div></div>';
   setupPlayer(info, { height: 1080, onEnded: () => { if (shortsIndex + 1 < shortsList.length) openShort(shortsIndex + 1); } });
   $('#short-next').onclick = () => { if (shortsIndex + 1 < shortsList.length) openShort(shortsIndex + 1); else toast('No more Shorts loaded.'); };
   $('#short-prev').onclick = () => { if (shortsIndex > 0) openShort(shortsIndex - 1); };
@@ -483,18 +542,23 @@ async function loadMusic() {
   setNav('music'); setChips(false); loading(); destroyPlayer();
   try {
     const items = await api(window.meetube.search('top music hits official audio', 30));
-    showMusicList('MeeTune — music for the wide screen', items);
+    showMusicList('MeeTune', items);
   } catch (e) { fail(e.message); }
 }
 function showMusicList(title, items) {
   musicQueue = items;
-  content.innerHTML = '<div class="page-title">♪ ' + esc(title) + '</div>' +
-    '<p style="margin:-8px 0 16px;color:var(--muted)">Tap a song — it keeps playing in the bar below while you browse. Search above works for songs too.</p>' +
-    items.map((v, i) => '<div class="song-row" data-i="' + i + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt="">' +
+  const top = items.slice(0, 3), rest = items.slice(3);
+  content.innerHTML = '<div class="page-title">' + esc(title) + '</div>' +
+    '<h3 style="font-size:21px;margin:4px 0 16px">Listen again</h3>' +
+    '<div class="listen-grid">' + top.map((v, i) =>
+      '<div class="listen-card" data-i="' + i + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt="">' +
+      '<div class="cap"><div class="t">' + esc(v.title) + '</div><div class="a">' + esc(v.channel) + '</div></div></div>').join('') + '</div>' +
+    '<h3 style="font-size:21px;margin:26px 0 12px">Song mixes</h3>' +
+    rest.map((v, j) => '<div class="song-row" data-i="' + (j + 3) + '"><img loading="lazy" src="' + esc(v.thumb) + '" alt="">' +
       '<div><div class="t">' + esc(v.title) + '</div><div class="a">' + esc(v.channel) +
-      (v.views != null ? ' · ' + fmtViews(v.views) : '') + '</div></div>' +
+      (v.views != null ? ' • ' + fmtViews(v.views) : '') + '</div></div>' +
       '<span class="d">' + esc(v.durationText || fmtTime(v.duration)) + '</span></div>').join('');
-  content.querySelectorAll('.song-row').forEach(el => el.onclick = () => playSong(Number(el.dataset.i)));
+  content.querySelectorAll('.listen-card,.song-row').forEach(el => el.onclick = () => playSong(Number(el.dataset.i)));
   content.scrollTop = 0;
 }
 async function playSong(i) {
@@ -535,7 +599,7 @@ function wireMusicBar() {
 let appInfo = { version: '?', arch: 'x64' };
 let pendingUpdate = null;
 async function loadSettings() {
-  setNav('settings'); setChips(false); destroyPlayer();
+  setNav('you'); setChips(false); destroyPlayer();
   content.innerHTML = '<div class="page-title">Settings</div>' +
     '<div class="settings-card"><h3>Playback</h3><p>Quality applies to videos and downloads. SponsorBlock skips sponsor and intro segments automatically.</p>' +
     '<div class="set-row"><span>Default quality</span><select id="set-quality">' +
@@ -549,9 +613,8 @@ async function loadSettings() {
     '<p id="update-status"></p>' +
     '<button class="btn" id="btn-check-update">Check for updates</button> ' +
     '<button class="btn ghost" id="btn-update-engine">Update playback engine</button></div>' +
-    '<div class="settings-card"><h3>About</h3><p>MeeTube for Windows is the wide-screen desktop version of MeeTube: ' +
-    'sidebar instead of a phone tab bar, a video grid that fills your long screen, and a watch page with ' +
-    'recommendations beside the player. No ads, SponsorBlock, real dislike counts, downloads up to 4K, ' +
+    '<div class="settings-card"><h3>About</h3><p>MeeTube for Windows is the desktop version of MeeTube, same as Android: ' +
+    'same screens, same bottom tab bar, with three cards in a row on the long Windows screen. No ads, SponsorBlock, real dislike counts, downloads up to 4K, ' +
     'Shorts and MeeTune music. Not affiliated with YouTube or Google.</p></div>';
   $('#set-quality').onchange = e => { settings.quality = Number(e.target.value); saveSettings(); toast('Default quality: ' + settings.quality + 'p'); };
   $('#set-sponsor').onclick = e => { settings.sponsor = !settings.sponsor; saveSettings(); e.target.classList.toggle('on', settings.sponsor); };
@@ -597,26 +660,18 @@ if (window.meetube && window.meetube.onUpdateProgress) {
 }
 
 /* ---------- wiring ---------- */
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
+document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => {
   destroyPlayer();
-  ({ home: loadHome, shorts: loadShorts, subs: loadSubs, music: loadMusic,
-     history: loadHistory, library: loadLibrary, downloads: loadDownloads,
-     settings: loadSettings }[b.dataset.view] || loadHome)();
+  ({ home: loadHome, shorts: loadShorts, search: loadSearch, subs: loadSubs, you: loadYou }[b.dataset.view] || loadHome)();
 });
-$('#brand').onclick = () => { destroyPlayer(); loadHome(); };
-function submitSearch() {
-  const q = $('#search-input').value.trim();
-  if (!q) return;
+let musicMode = false;
+$('#brand').onclick = () => {
   destroyPlayer();
-  if (currentView === 'music') {
-    setChips(false); loading();
-    api(window.meetube.search(q + ' song', 30))
-      .then(items => showMusicList('Results for “' + q + '”', items))
-      .catch(e => fail(e.message));
-  } else doSearch(q);
-}
-$('#search-btn').onclick = submitSearch;
-$('#search-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitSearch(); });
+  musicMode = !musicMode;
+  if (musicMode) loadMusic(); else loadHome();
+};
+$('#cast-btn').onclick = () => toast('Cast is not available in the Windows version yet.');
+$('#top-search-btn').onclick = () => { destroyPlayer(); loadSearch(); };
 document.addEventListener('keydown', e => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
@@ -628,10 +683,9 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'm') { const b = $('#btn-mute'); if (b) b.click(); }
 });
 (async function init() {
-  renderSideSubs(); wireMusicBar();
+  wireMusicBar();
   try {
     appInfo = await api(window.meetube.appInfo());
-    $('#side-version').textContent = 'MeeTube Windows ' + appInfo.version + ' · x64';
   } catch (e) {}
   loadHome();
   setTimeout(() => checkUpdate(false), 4000);

@@ -4,17 +4,17 @@ Wide-screen desktop version of MeeTube. It lives in this `windows/`
 folder on the **main** branch, next to the Android app — there is no
 separate branch to keep in sync.
 
-## UI, made for a long screen
+## UI — same as Android, three cards in a row
 
-- Left sidebar (Home, Shorts, Subscriptions, MeeTune, History,
-  Library, Downloads, Settings) instead of the phone bottom tab bar
-- Search centred in the top bar, category chips under it
-- Home / search / channel video grid that fills the full width
-  (3–5 columns depending on window size)
-- Watch page: player on the left, "Up next" rail on the right,
-  theater mode, picture-in-picture, fullscreen
-- Shorts in a 9:16 stage with Next/Previous, MeeTune music with a
-  bottom player bar that keeps playing while you browse
+The Windows UI matches the Android app as it is: black background,
+logo in a glass circle top-left (tap it for MeeTune, like Android),
+cast/search top-right, category chips, floating glass bottom tab bar
+(Home, Shorts, Search, Subscriptions, You), You page with
+Accounts/Settings, History, Library and Explore tiles, watch page
+with actions, comments card and Up next below the player.
+
+The only Windows adaptation: **exactly three cards in a row** on the
+long screen (Home, Search, Subscriptions, Channel, Up next).
 
 ## Features
 
