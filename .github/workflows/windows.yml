@@ -5,8 +5,6 @@
 # - Push changes under windows/            -> build + release a new version
 # - Push a new Android versionName on main -> build + release a new version
 #   (based-on version recorded in the release notes)
-# - Daily schedule                         -> same check, in case a sync
-#   landed without touching the files above
 # - Manual run                             -> always build + release
 #
 # Every release is tagged windows-vX.Y.Z and carries exactly one asset,
@@ -24,8 +22,6 @@ on:
       - "windows/**"
       - ".github/workflows/windows.yml"
       - "mobile/build.gradle"
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -69,9 +65,6 @@ jobs:
           case "$EVENT" in
             workflow_dispatch) BUILD=true ;;
             push) BUILD=true ;;
-            schedule)
-              if [ "$UPSTREAM" != "$BASED_ON" ]; then BUILD=true; fi
-              ;;
           esac
           # A push that only bumped the Android version to one we already
           # released for does not need another Windows build.
